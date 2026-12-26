@@ -1,4 +1,4 @@
-# Lift Unknown — Discord bot
+# The Last Descent — Discord bot
 
 Ouvre un fil sous chaque nouvelle publication dans **#leaks**.
 

@@ -95,7 +95,7 @@ async function submitApplication(interaction) {
         { id: modId, type: OverwriteType.Role, allow: memberPermissions },
         { id: interaction.client.user.id, type: OverwriteType.Member, allow: memberPermissions },
       ],
-      reason: 'Candidature au bêta test de Lift Unknown',
+      reason: 'Candidature au bêta test de The Last Descent',
     });
     try {
       const ownerNotice = guild.ownerId === applicant ? '' : `<@${guild.ownerId}> Une candidature est prête à être lue.\n`;
@@ -176,7 +176,7 @@ export async function handleBetaInteraction(interaction) {
       if (interaction.member.roles.cache.has(testerId)) {
         return privateReply(interaction, `Tu as déjà accès à <#${playtestChannelId}>.`);
       }
-      return interaction.showModal(modal('application', 'Candidature bêta · Lift Unknown', fields));
+      return interaction.showModal(modal('application', 'Candidature bêta · The Last Descent', fields));
     }
     if (action === 'application' && interaction.isModalSubmit()) return submitApplication(interaction);
     if (action === 'faq' && interaction.isButton()) {

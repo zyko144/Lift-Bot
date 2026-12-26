@@ -65,7 +65,7 @@ if (!checkConnection) {
       await message.startThread({
         name: 'Discuter de cet aperçu',
         autoArchiveDuration: 1440,
-        reason: 'Discussion sous une nouvelle publication de Lift Unknown',
+        reason: 'Discussion sous une nouvelle publication de The Last Descent',
       });
     } catch (error) {
       if (error instanceof DiscordAPIError && error.code === 160004) return;
