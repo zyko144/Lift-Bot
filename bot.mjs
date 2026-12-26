@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
-import { Client, DiscordAPIError, Events, GatewayIntentBits } from 'discord.js';
+import { Client, DiscordAPIError, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
+import { handleBetaInteraction } from './beta-tickets.mjs';
 
 const token = process.env.DISCORD_BOT_TOKEN;
 const channelId = process.env.LEAKS_CHANNEL_ID ?? '1586391890826362920';
@@ -18,7 +19,9 @@ const healthServer = !checkConnection && process.env.PORT ? createServer((reques
     return;
   }
   const ready = client.isReady();
-  response.writeHead(ready ? 200 : 503, { 'Content-Type': 'text/plain; charset=utf-8' });
+  const headers = { 'Content-Type': 'text/plain; charset=utf-8' };
+  if (process.env.RENDER_GIT_COMMIT) headers['X-Deploy-Commit'] = process.env.RENDER_GIT_COMMIT;
+  response.writeHead(ready ? 200 : 503, headers);
   response.end(ready ? 'Discord connecté' : 'Discord déconnecté');
 }) : null;
 healthServer?.listen(Number(process.env.PORT), '0.0.0.0');
@@ -42,6 +45,18 @@ client.once(Events.ClientReady, (session) => {
 });
 
 if (!checkConnection) {
+  client.on(Events.InteractionCreate, async (interaction) => {
+    try {
+      await handleBetaInteraction(interaction);
+    } catch (error) {
+      console.error('Erreur de candidature bêta.', error.name, error.code ?? '');
+      if (!interaction.isRepliable()) return;
+      const content = 'Le bot n’a pas pu terminer cette action. Réessaie ou préviens l’équipe.';
+      if (interaction.deferred) await interaction.editReply(content).catch(() => {});
+      else if (!interaction.replied) await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+    }
+  });
+
   client.on(Events.MessageCreate, async (message) => {
     if (message.channelId !== channelId || !message.inGuild() || message.hasThread || message.system) return;
     if (message.webhookId || (message.author.bot && message.author.id !== client.user?.id)) return;
