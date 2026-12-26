@@ -1,6 +1,6 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, LabelBuilder,
-  MessageFlags, ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle, escapeMarkdown,
+  MessageFlags, ModalBuilder, OverwriteType, PermissionFlagsBits, TextInputBuilder, TextInputStyle, escapeMarkdown,
 } from 'discord.js';
 
 const guildId = '1586390997577900134';
@@ -89,18 +89,19 @@ async function submitApplication(interaction) {
       topic: `lift-beta:${applicant}:pending`,
       name: `beta-${applicant}`,
       permissionOverwrites: [
-        { id: guild.id, deny: [PermissionFlagsBits.ViewChannel] },
-        { id: applicant, allow: memberPermissions },
-        { id: teamId, allow: memberPermissions },
-        { id: modId, allow: memberPermissions },
-        { id: interaction.client.user.id, allow: memberPermissions },
+        { id: guild.id, type: OverwriteType.Role, deny: [PermissionFlagsBits.ViewChannel] },
+        { id: applicant, type: OverwriteType.Member, allow: memberPermissions },
+        { id: teamId, type: OverwriteType.Role, allow: memberPermissions },
+        { id: modId, type: OverwriteType.Role, allow: memberPermissions },
+        { id: interaction.client.user.id, type: OverwriteType.Member, allow: memberPermissions },
       ],
       reason: 'Candidature au bêta test de Lift Unknown',
     });
     try {
+      const ownerNotice = guild.ownerId === applicant ? '' : `<@${guild.ownerId}> Une candidature est prête à être lue.\n`;
       await channel.send({
-        content: `<@${guild.ownerId}> Une candidature est prête à être lue.\n<@${applicant}>, ta demande a été reçue. Le bot te préviendra ici si l’équipe pose une question ou prend une décision.`,
-        allowedMentions: { users: [guild.ownerId, applicant] },
+        content: `${ownerNotice}<@${applicant}>, ta demande a été reçue. Le bot te préviendra ici si l’équipe pose une question ou prend une décision.`,
+        allowedMentions: { parse: [], users: [...new Set([guild.ownerId, applicant])] },
         embeds: [new EmbedBuilder().setTitle('Candidature au bêta test').setColor(0xB82029)
           .addFields(...fields.slice(0, -1).map(({ id, label }) => ({ name: label, value: escapeMarkdown(values[id]).slice(0, 900) })),
             { name: 'Conditions', value: 'Acceptées' })],
